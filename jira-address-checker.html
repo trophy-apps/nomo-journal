@@ -99,6 +99,8 @@ while True:
 <thead><tr><th scope="col">Tool, newest version read</th><th scope="col">What still calls an old address</th></tr></thead>
 <tbody>
 <tr><td><a href="https://github.com/ankitpokhrel/jira-cli" rel="noopener">jira-cli</a> 1.8.0</td><td><code>jira sprint list</code> for the issues of a sprint; <code>jira epic list</code> for the issues of an epic, except in team-managed projects. The interactive view hides the error, so the list may simply look empty. A script that adds <code>2&gt;/dev/null | wc -l</code>, like the one in its README, would count zero.</td></tr>
+<tr><td><a href="https://github.com/go-jira/jira" rel="noopener">jira</a> 1.0.28, the other command of that name (by go-jira)</td><td><code>jira epic list</code>. The last release is from 2021.</td></tr>
+<tr><td><a href="https://github.com/turbot/steampipe-plugin-jira" rel="noopener">Steampipe’s Jira plugin</a> 2.0.5</td><td>The table <code>jira_backlog_issue</code>. If Jira then answers “not found”, the plugin shows an empty table, not an error.</td></tr>
 <tr><td><a href="https://github.com/atlassian-api/atlassian-python-api" rel="noopener">atlassian-python-api</a> 5.0.10</td><td>The usual class <code>Jira</code>, for example <code>get_sprint_issues</code>. See below.</td></tr>
 <tr><td><a href="https://github.com/andygrunwald/go-jira" rel="noopener">go-jira</a> 1.17.3</td><td><code>Sprint.GetIssuesForSprint</code></td></tr>
 <tr><td><a href="https://github.com/ctreminiom/go-atlassian" rel="noopener">go-atlassian</a> 2.12.0</td><td><code>Board.Backlog</code>, <code>Board.Issues</code>, <code>Board.IssuesByEpic</code>, <code>Board.IssuesBySprint</code>, <code>Board.IssuesWithoutEpic</code>, <code>Epic.Issues</code>, <code>Sprint.Issues</code></td></tr>
@@ -107,6 +109,7 @@ while True:
 <tr><td><a href="https://github.com/jira-node/node-jira-client" rel="noopener">jira-client</a> 8.2.2 (Node)</td><td><code>getIssuesForBacklog</code>, <code>getIssuesForBoard</code>, <code>getBoardIssuesForEpic</code>, <code>getBoardIssuesForSprint</code>, <code>getIssuesForEpic</code>. The last release is from 2022.</td></tr>
 <tr><td><a href="https://github.com/MrRefactoring/jira.js" rel="noopener">jira.js</a></td><td>Version 5.4.0 calls the old addresses. Version 6.0.0 and later call the new ones on Jira Cloud.</td></tr>
 </tbody></table></div>
+<p>I found no reading call to the eight in the newest source of: pycontribs/jira (Python), mcp-atlassian, JiraPS 2.16 (PowerShell), n8n’s Jira node, MeltanoLabs’ tap-jira, and the Backstage Jira plugins of Roadie and Axis. Scripts you wrote around them can still hold one.</p>
 <p><strong>A way round without the new addresses:</strong> ask Jira’s search for the same issues, for example <code>sprint = 123 order by rank</code>. In jira-cli that is <code>jira issue list -q "sprint = 123"</code>. For an epic, try <code>parent = KEY-1</code>. Compare the two lists while the old call still works: I have not tried this on a live site.</p>
 <p><strong>atlassian-python-api:</strong> the new addresses are in another class, <code>JiraSoftware</code>, in methods that end in <code>_jsis</code>. That is more than a new name: the methods take other arguments and return one page with a token. The checker knows the method names of versions 4.0.7 and 5.0.10.</p>
 <p>The checker points at these names, and at methods of other libraries whose names look like them. A name does not prove which library it belongs to, and it cannot spot a plain <code>issues</code> call.</p>
@@ -232,8 +235,11 @@ var JiraAddressCheck = (function () {
       if (tool || SHAPE.test(name)) hits.push({ kind: "library", line: lineOf(starts, m.index + m[0].lastIndexOf(m[2])) + 1, found: name, replacement: null, tool: tool, sure: false });
     }
     // The command jira-cli 1.8.0: a sprint's or an epic's issues. The bare lists of sprints and epics use other addresses.
-    var cli = /\bjira[ \t]+(?:(sprints?)[ \t]+(?:lists?|ls)\b[^\n|;&]{0,200}?[ \t](?:['"]?\$|\d|<|--(?:current|prev|next)\b)|epics?[ \t]+(?:lists?|ls)\b[^\n|;&]{0,200}?[ \t](?:['"]?\$|<|['"]?[A-Z][A-Z0-9_]{0,20}-\d))/g;
-    while ((m = cli.exec(text))) hits.push({ kind: "library", line: lineOf(starts, m.index) + 1, found: m[1] ? "jira sprint list" : "jira epic list", replacement: null, tool: "jira-cli 1.8.0", cli: m[1] ? "sprint" : "epic", sure: false });
+    var cli = /\bjira[ \t]+(?:(sprints?)[ \t]+(?:lists?|ls)\b[^\n|;&]{0,200}?[ \t](?:['"]?\$|\d|<|--(?:current|prev|next)\b)|epics?[ \t]+(?:lists?|ls)\b[^\n|;&]{0,200}?[ \t](?:['"]?\$|\d|<|['"]?[A-Z][A-Z0-9_]{0,20}-\d))/g;
+    while ((m = cli.exec(text))) hits.push({ kind: "library", line: lineOf(starts, m.index) + 1, found: m[1] ? "jira sprint list" : "jira epic list", replacement: null, tool: m[1] ? "jira-cli 1.8.0" : "jira-cli 1.8.0 or go-jira's jira 1.0.28", cli: m[1] ? "sprint" : "epic", sure: false });
+    // Steampipe's Jira plugin 2.0.5: one SQL table reads the backlog address.
+    var table = /\bjira_backlog_issue\b/g;
+    while ((m = table.exec(text))) hits.push({ kind: "library", line: lineOf(starts, m.index) + 1, found: m[0], replacement: null, tool: "Steampipe's Jira plugin 2.0.5", cli: "table", sure: false });
     hits.sort(function (x, y) { return x.line - y.line; });
     function linesWith(re) {
       var out = [], last = -1, k, n;
@@ -277,7 +283,8 @@ var JiraAddressCheck = (function () {
     if (h.kind === "library" && h.replacement) p(li, h.sure ? "In atlassian-python-api this calls one of the eight. In version 5, class " : "If this is a method of atlassian-python-api, it calls one of the eight. In version 5, class ", ["JiraSoftware"], ", the new one is ", [h.replacement], ". Its arguments and its answer are different.");
     if (h.tool && !h.cli) p(li, "If this is a method of " + h.tool + ", it calls one of the eight. See “Common tools and libraries” below.");
     if (h.cli === "sprint") p(li, "If this is jira-cli, listing the issues of a sprint calls one of the eight. Try ", ['jira issue list -q "sprint = 123"'], " with your sprint’s number: it uses Jira’s search.");
-    if (h.cli === "epic") p(li, "If this is jira-cli, listing the issues of an epic calls one of the eight, except in team-managed projects. See “Common tools and libraries” below.");
+    if (h.cli === "epic") p(li, "If this is jira-cli, listing the issues of an epic calls one of the eight, except in team-managed projects. If it is the other command named jira, by go-jira, it always does. See “Common tools and libraries” below.");
+    if (h.cli === "table") p(li, "If this is a table of Steampipe’s Jira plugin, reading it calls one of the eight. See “Common tools and libraries” below.");
     if (h.kind === "library" && !h.replacement && !h.tool) p(li, "The name looks like a library method that lists issues. This page does not know which address it calls. Look in the library’s documentation.");
     return li;
   }
