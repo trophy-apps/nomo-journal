@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Jira API calls that stop on 30 January 2027: check your script — Nomo</title>
-<meta name="description" content="Paste a script and see which of its Jira Cloud calls use the eight /rest/agile/1.0 addresses that stop working on 30 January 2027, and what replaces each one. Also: which versions of jira-cli, go-jira, jira-ruby, jira.js and other libraries still call them.">
+<meta name="description" content="Paste a script and see which of its Jira Cloud calls use the eight deprecated /rest/agile/1.0 addresses that stop working on 30 January 2027, and what replaces each one. Also: which versions of jira-cli, go-jira, jira-ruby, jira.js and other libraries still call them.">
 <meta name="theme-color" content="#0b1622"><meta name="color-scheme" content="light">
 <link rel="canonical" href="https://trophy-apps.github.io/nomo-journal/jira-address-checker.html">
 <link rel="alternate" type="application/rss+xml" title="Nomo journal" href="https://trophy-apps.github.io/nomo-journal/feed.xml">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Nomo journal">
 <meta property="og:title" content="Jira API calls that stop on 30 January 2027: check your script">
-<meta property="og:description" content="Paste a script and see which Jira Cloud calls stop working on 30 January 2027, and what replaces each one.">
+<meta property="og:description" content="Paste a script and see which deprecated Jira Cloud calls stop working on 30 January 2027, and what replaces each one.">
 <meta property="og:url" content="https://trophy-apps.github.io/nomo-journal/jira-address-checker.html">
 <meta property="og:image" content="https://trophy-apps.github.io/nomo-journal/nomo-512.png">
 <meta property="og:image:alt" content="Nomo’s search tree, with one amber branch lit">
@@ -48,7 +48,7 @@
 </header></div>
 <main id="main" class="tool"><p class="eyebrow">A free tool by Nomo</p>
 <h1>Which of your Jira calls stop on 30 January 2027?</h1>
-<p class="lede">Atlassian is ending eight read calls (GET) of the Jira Cloud API: those that list the issues of a board, backlog, sprint or epic. Paste a script to find them, with line numbers and replacements. The text stays in your browser: this page sends and stores nothing. The hosting provider may receive ordinary page-request information. This page is not from Atlassian.</p>
+<p class="lede">Atlassian is ending eight deprecated read calls (GET) of the Jira Cloud API: those that list the issues of a board, backlog, sprint or epic. <a href="https://docs.adaptavist.com/sr4jc/latest/release-notes/breaking-changes/atlassian-jira-work-item-list-endpoints-deprecation/" rel="noopener">Adaptavist’s guide</a> for its own script tool says that scripts still using them will stop working and return “410 Gone”. Paste a script to find these calls, with line numbers and replacements. The text stays in your browser: this page sends and stores nothing. The hosting provider may receive ordinary page-request information. This page is not from Atlassian.</p>
 
 <label for="src">Your script, in any language</label>
 <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="srcnote"></textarea>
