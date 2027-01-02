@@ -168,7 +168,8 @@
     if (document.activeElement !== fgPick) fgPick.value = f;
     if (document.activeElement !== bgPick) bgPick.value = b;
     var r = ratio(f, b);
-    out.textContent = r.toFixed(2) + " : 1";
+    // Rounded down, so that a ratio just under a limit is never shown as reaching it.
+    out.textContent = (Math.floor(r * 100 + 1e-9) / 100).toFixed(2) + " : 1";
     var big = large.checked;
     document.getElementById("reqAA").textContent = (big ? "3" : "4.5") + " : 1";
     document.getElementById("reqAAA").textContent = (big ? "4.5" : "7") + " : 1";
